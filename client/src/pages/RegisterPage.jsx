@@ -8,85 +8,45 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
-    setSubmitting(true);
-
-    try {
-      const res = await fetch(`${API_URL}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password }),
-      });
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        // Nest sends validation errors as an array of messages
-        const message = Array.isArray(data.message)
-          ? data.message.join(', ')
-          : data.message;
-        throw new Error(message || 'Registration failed.');
-      }
-
-      // Registered. If the API returned a token, keep it; otherwise log in next.
-      if (data.access_token) {
-        localStorage.setItem('token', data.access_token);
-        localStorage.setItem('user', JSON.stringify(data.user));
-        navigate('/', { replace: true });
-      } else {
-        navigate('/login', { replace: true });
-      }
-    } catch (err) {
-      setError(err.message || 'Could not reach the server.');
-    } finally {
-      setSubmitting(false);
+    const res = await fetch(`${API_URL}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password }),
+    }).catch(() => null);
+    const data = res ? await res.json().catch(() => ({})) : {};
+    if (!res || !res.ok) return setError([].concat(data.message || 'Registration failed.').join(', '));
+    if (data.access_token) {
+      localStorage.setItem('token', data.access_token);
+      localStorage.setItem('user', JSON.stringify(data.user));
     }
+    navigate(data.access_token ? '/' : '/login', { replace: true });
   }
 
   return (
     <section className="form-card">
-      <h1>Create an account</h1>
+      <h1>Register</h1>
       <form onSubmit={handleSubmit}>
         <label>
           Name
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-          />
+          <input type="text" value={name} onChange={(e) => setName(e.target.value)} required />
         </label>
         <label>
           Email
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>
         <label>
-          Password (at least 8 characters)
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            minLength={8}
-            required
-          />
+          Password (min 8 characters)
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} required />
         </label>
         {error && <p className="state error">{error}</p>}
-        <button type="submit" className="btn" disabled={submitting}>
-          {submitting ? 'Creating account...' : 'Register'}
-        </button>
+        <button type="submit" className="btn">Register</button>
       </form>
-      <p>
-        Already registered? <Link to="/login">Login</Link>
-      </p>
+      <p>Have an account? <Link to="/login">Login</Link></p>
     </section>
   );
 }

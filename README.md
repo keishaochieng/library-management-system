@@ -76,6 +76,22 @@ This repo’s data layer lives in api/: see api/prisma/schema.prisma, api/prisma
 | [`client/src/pages/SpaceBookingPage.jsx`](https://github.com/keishaochieng/library-management-system/blob/main/client/src/pages/SpaceBookingPage.jsx) | Controlled form with a space dropdown and date / start time / end time inputs |
 | [`client/src/components/Navbar.jsx`](https://github.com/keishaochieng/library-management-system/blob/main/client/src/components/Navbar.jsx) | Shows the current reading list count from ReadingListContext |
 
+## Borrow Tracking, Space Booking & Admin Routes (Week 5)
+
+| File | What it contains |
+|------|------------------|
+| [`api/prisma/schema.prisma`](https://github.com/keishaochieng/library-management-system/blob/main/api/prisma/schema.prisma) | BorrowStatus and BookingStatus enums, BorrowRequest, Space and Booking models |
+| [`api/src/borrow-requests/borrow-requests.controller.ts`](https://github.com/keishaochieng/library-management-system/blob/main/api/src/borrow-requests/borrow-requests.controller.ts) | POST creates requests, librarian-only PATCH and GET |
+| [`api/src/borrow-requests/borrow-requests.service.ts`](https://github.com/keishaochieng/library-management-system/blob/main/api/src/borrow-requests/borrow-requests.service.ts) | Status changes and fineAmount on late returns |
+| [`api/src/borrow-requests/borrow-requests.module.ts`](https://github.com/keishaochieng/library-management-system/blob/main/api/src/borrow-requests/borrow-requests.module.ts) | Module |
+| [`api/src/borrow-requests/dto/create-borrow-request.dto.ts`](https://github.com/keishaochieng/library-management-system/blob/main/api/src/borrow-requests/dto/create-borrow-request.dto.ts) | Validates the list of book ids |
+| [`api/src/borrow-requests/fine-calculator.ts`](https://github.com/keishaochieng/library-management-system/blob/main/api/src/borrow-requests/fine-calculator.ts) | Pure `calculateFine(dueDate, returnDate, ratePerDay)` |
+| [`api/src/borrow-requests/fine-calculator.spec.ts`](https://github.com/keishaochieng/library-management-system/blob/main/api/src/borrow-requests/fine-calculator.spec.ts) | Tests for an on-time and a late return |
+| [`api/src/bookings/bookings.controller.ts`](https://github.com/keishaochieng/library-management-system/blob/main/api/src/bookings/bookings.controller.ts) | POST /bookings, librarian-only GET /bookings |
+| [`api/src/bookings/bookings.service.ts`](https://github.com/keishaochieng/library-management-system/blob/main/api/src/bookings/bookings.service.ts) | Conflict check with Prisma findFirst, ConflictException on overlap |
+| [`api/src/bookings/bookings.module.ts`](https://github.com/keishaochieng/library-management-system/blob/main/api/src/bookings/bookings.module.ts) | Module |
+| [`api/src/bookings/dto/create-booking.dto.ts`](https://github.com/keishaochieng/library-management-system/blob/main/api/src/bookings/dto/create-booking.dto.ts) | Validates spaceId, startTime, endTime |
+
 ## Schema Decisions
 
 - **`Book` references `Genre` instead of embedding it.** One source of truth (rename a genre once), referential integrity (`Book.genreId` is a foreign key), and fast "all books in a genre" lookups on an indexed column.
